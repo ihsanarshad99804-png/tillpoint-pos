@@ -93,6 +93,34 @@ aside{max-height:calc(100vh - 110px);overflow-y:auto}
 #grid i{width:54px;height:54px;border-radius:14px;background:linear-gradient(145deg,#eef0ff,#dfe4ff);transition:background .25s,color .25s,transform .25s}
 #grid i svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #grid button:hover i{background:var(--blue);color:#fff;transform:scale(1.08)}
+/* Dashboard and motion polish */
+body{background:radial-gradient(ellipse at 82% 0%,#e8ebff 0,transparent 34%),var(--bg)}
+header{box-shadow:0 8px 24px #0d13301c}
+main>section:not([hidden]){animation:rise .38s ease both}
+.stats>div{position:relative;overflow:hidden;min-height:116px;background:linear-gradient(145deg,#fff,#f8f9ff)}
+.stats>div:after{content:"";position:absolute;width:88px;height:88px;border-radius:50%;right:-28px;top:-32px;background:#2e4bff0b}
+.stats span{display:block;color:var(--muted);font-size:.84rem;font-weight:700}
+.stats b{font-size:1.55rem}
+.eyebrow{color:var(--muted);font-size:.82rem;margin:0 0 16px}
+.stats .known{color:#18855b}
+nav button{transition:background .2s,color .2s,transform .2s}
+@media(max-width:560px){header{align-items:flex-start}nav{width:100%;overflow:auto}nav button{flex:1;padding:9px 10px}main{padding:14px}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Premium teal and midnight palette */
+:root{--ink:#10243a;--muted:#687b8e;--blue:#087f8c;--bg:#f2f6f5;--line:#dce7e5;--lime:#c6f1df}
+body{background:radial-gradient(ellipse at 85% 0%,#dcefeb 0,transparent 36%),var(--bg)}
+header{background:linear-gradient(110deg,#10243a,#153a4a);box-shadow:0 10px 26px #10243a24}
+nav button.on{background:var(--lime);color:var(--ink)}
+button{background:var(--blue)}
+#grid button:hover{border-color:#087f8c;box-shadow:0 14px 30px #087f8c20}
+#grid i{background:linear-gradient(145deg,#e4f5f0,#d5eeea);color:#087f8c}
+#grid button:hover i{background:var(--blue);color:#fff}
+.stats .known{color:#087f5b}
+.stats .partial{color:#99630b}
+.product-cell{display:flex;align-items:center;gap:9px;min-width:160px}
+.product-cell i{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:10px;background:#e4f5f0;color:#087f8c}
+.product-cell svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.profit-chip{font-weight:800;color:#087f5b}
+.loss-chip{font-weight:800;color:#b64242}
 </style>
 </head>
 <body>
@@ -128,7 +156,8 @@ aside{max-height:calc(100vh - 110px);overflow-y:auto}
     <form id="add">
       <input name="name" placeholder="Product name" required>
       <input name="cat" placeholder="Category" required>
-      <input name="price" type="number" min="1" placeholder="Price (Rs)" required>
+      <input name="price" type="number" min="1" placeholder="Sale price (Rs)" required>
+      <input name="cost" type="number" min="0" placeholder="Buying cost (Rs)" required>
       <input name="stock" type="number" min="0" placeholder="Stock" required>
       <button>Add product</button>
     </form>
@@ -176,12 +205,21 @@ function renderCart() {
   $('#totals').innerHTML = `<p>Subtotal: ${rs(b.sub)}</p><p>Discount: ${rs(b.off)}</p><p class="total">${rs(b.total)}</p>`;
 }
 function stock() {
-  $('#products').innerHTML = table(['Product', 'Category', 'Price', 'Stock', ''], db.products.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.cat)}</td><td><input type="number" min="1" value="${p.price}" data-price="${p.id}" style="width:100px"></td><td class="${p.stock < 5 ? 'low' : ''}">${p.stock}</td><td><button data-restock="${p.id}">Add 10</button> <button data-del="${p.id}">Delete</button></td></tr>`));
+  $('#products').innerHTML = table(['Product', 'Category', 'Sale price', 'Buying cost', 'Stock', ''], db.products.map(p => `<tr><td><span class="product-cell"><i>${icon(p.name)}</i>${esc(p.name)}</span></td><td>${esc(p.cat)}</td><td><input type="number" min="1" value="${p.price}" data-price="${p.id}" style="width:100px"></td><td><input type="number" min="0" value="${p.cost ?? ''}" placeholder="Set cost" data-cost="${p.id}" style="width:100px"></td><td class="${p.stock < 5 ? 'low' : ''}">${p.stock}</td><td><button data-restock="${p.id}">Add 10</button> <button data-del="${p.id}">Delete</button></td></tr>`));
+}
+function saleProfit(s) {
+  if (!s.items.every(i => i.cost !== null && i.cost !== undefined && Number.isFinite(+i.cost))) return null;
+  return s.items.reduce((n, i) => n + (i.price - +i.cost) * i.qty, 0) - (s.off || 0);
 }
 function sales() {
   const list = db.sales.filter(s => s.date === today());
-  $('#sales').innerHTML = `<div class="stats"><div class="panel">Sales today<b>${list.length}</b></div><div class="panel">Revenue today<b>${rs(list.reduce((a, s) => a + s.total, 0))}</b></div><div class="panel">Low stock items<b>${db.products.filter(p => p.stock < 5).length}</b></div></div>
-  <div class="panel">${db.sales.length ? table(['Invoice', 'Date', 'Items', 'Total', ''], [...db.sales].reverse().map(s => `<tr><td>#${s.id}</td><td>${s.date}</td><td>${s.items.reduce((a, i) => a + i.qty, 0)}</td><td>${rs(s.total)}</td><td><button data-print="${s.id}">Print receipt</button></td></tr>`)) : 'No sales yet. Complete one from the Sell screen.'}</div>`;
+  const revenue = list.reduce((a, s) => a + s.total, 0);
+  const units = list.reduce((a, s) => a + s.items.reduce((n, i) => n + i.qty, 0), 0);
+  const known = list.map(saleProfit).filter(p => p !== null);
+  const profit = known.reduce((a, p) => a + p, 0);
+  const allKnown = known.length === list.length;
+  $('#sales').innerHTML = `<p class="eyebrow">Today at a glance · ${today()}</p><div class="stats"><div class="panel"><span>Sales completed</span><b>${list.length}</b></div><div class="panel"><span>Sales revenue</span><b>${rs(revenue)}</b></div><div class="panel"><span>Items sold</span><b>${units}</b></div><div class="panel"><span>${allKnown ? 'Gross profit' : 'Profit with costs set'}</span><b class="${allKnown ? 'known' : 'partial'}">${known.length ? rs(profit) : '—'}</b><small>${list.length - known.length ? `${list.length - known.length} sale(s) need product costs` : 'After product costs and discounts'}</small></div></div><div class="stats"><div class="panel"><span>Products in catalogue</span><b>${db.products.length}</b></div><div class="panel"><span>Low stock items</span><b>${db.products.filter(p => p.stock < 5).length}</b></div></div>
+  <div class="panel">${db.sales.length ? table(['Invoice', 'Date', 'Items', 'Total', 'Profit', ''], [...db.sales].reverse().map(s => { const p = saleProfit(s); return `<tr><td>#${s.id}</td><td>${s.date}</td><td>${s.items.reduce((a, i) => a + i.qty, 0)}</td><td>${rs(s.total)}</td><td class="${p === null ? '' : p >= 0 ? 'profit-chip' : 'loss-chip'}">${p === null ? 'Set product costs' : rs(p)}</td><td><button data-print="${s.id}">Print receipt</button></td></tr>`; })) : 'No sales yet. Complete one from the Sell screen.'}</div>`;
 }
 function extras() {
   const sold = {};
@@ -232,7 +270,7 @@ document.addEventListener('click', e => {
     if (!b.items.length) return toast('Add a product first');
     if (cash < b.total) return toast('Cash is less than the total');
     b.items.forEach(i => find(i.id).stock -= i.qty);
-    db.sales.push({ id: db.sales.length + 1, date: today(), items: b.items, off: b.off, total: b.total, cash, method: $('#pay').value, customer: $('#customer').value.trim() });
+    db.sales.push({ id: db.sales.length + 1, date: today(), items: b.items.map(i => ({ ...i, cost: i.cost !== null && i.cost !== undefined && Number.isFinite(+i.cost) ? +i.cost : null })), off: b.off, total: b.total, cash, method: $('#pay').value, customer: $('#customer').value.trim() });
     $('#customer').value = '';
     save(); cart = {}; $('#cash').value = ''; $('#discount').value = 0; refresh();
     toast('Sale complete. Change: ' + rs(cash - b.total));
@@ -241,8 +279,9 @@ document.addEventListener('click', e => {
 $('#search').addEventListener('input', grid);
 document.addEventListener('change', e => {
   const id = e.target.dataset.price;
-  if (!id || +e.target.value < 1) return;
-  find(id).price = +e.target.value; save(); refresh(); toast('Price updated');
+  const costId = e.target.dataset.cost;
+  if (id && +e.target.value >= 1) { find(id).price = +e.target.value; save(); refresh(); toast('Sale price updated'); }
+  if (costId && +e.target.value >= 0) { find(costId).cost = +e.target.value; save(); refresh(); toast('Buying cost updated'); }
 });
 document.addEventListener('keydown', e => {
   if (e.key === '/' && !e.target.matches('input, select')) { e.preventDefault(); $('#search').focus(); }
@@ -252,10 +291,9 @@ $('#discount').addEventListener('input', renderCart);
 $('#add').addEventListener('submit', e => {
   e.preventDefault();
   const f = Object.fromEntries(new FormData(e.target));
-  db.products.push({ id: Math.max(0, ...db.products.map(p => p.id)) + 1, name: f.name, cat: f.cat, price: +f.price, stock: +f.stock });
+  db.products.push({ id: Math.max(0, ...db.products.map(p => p.id)) + 1, name: f.name, cat: f.cat, price: +f.price, cost: +f.cost, stock: +f.stock });
   save(); e.target.reset(); refresh(); toast('Product added');
 });
-refresh();
 const art = [
   [/dish|soap/i, 'M4 12h16v7H4z M8 8a2 2 0 100-.1 M14 5a3 3 0 100-.1'],
   [/cake/i, 'M4 21v-8h16v8z M4 16c3 3 5-2 8 0s5 1 8 0 M12 13V8 M12 4v1'],
@@ -275,7 +313,11 @@ const art = [
   [/yogurt/i, 'M6 8h12l-2 13H8z M4 8h16 M8 5h8v3'],
   [/cola|water|oil/i, 'M10 2h4v4l2 4v12H8V10l2-4z M8 13h8 M8 17h8'],
   [/chips|nimko|rusk/i, 'M5 3l3 2 2-2 2 2 2-2 2 2 3-2-2 9 2 9H5l2-9z M9 12h6'],
-  [/rice|flour|sugar|salt|daal|detergent/i, 'M8 3h8l-2 4c4 2 5 6 5 10s-3 4-7 4-7 0-7-4 1-8 5-10z M10 7h4']
+  [/rice|flour|sugar|salt|daal|detergent/i, 'M8 3h8l-2 4c4 2 5 6 5 10s-3 4-7 4-7 0-7-4 1-8 5-10z M10 7h4'],
+  [/soap|dish|tissue|household/i, 'M4 6h16v14H4z M8 6V4h8v2 M8 11h8 M8 15h5'],
+  [/personal|shampoo|tooth|wash/i, 'M8 8h8v13H8z M10 8V5h4v3 M12 12v5'],
+  [/grocery|snack|drink|bakery|dairy/i, 'M5 9h14l-1 12H6z M4 9l2-5h12l2 5 M9 13v4 M15 13v4'],
+  [/./, 'M4 5h16v14H4z M8 9h8 M8 13h5 M8 17h3']
 ];
 const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${(art.find(a => a[0].test(name)) || [0, 'M4 10h16v10H4z M8 10c3 0 2-6 5-6s0 6 3 6'])[1]}"/></svg>`;
 const decorate = () => document.querySelectorAll('#grid button').forEach((b, i) => {
@@ -288,6 +330,7 @@ const decorate = () => document.querySelectorAll('#grid button').forEach((b, i) 
 });
 new MutationObserver(decorate).observe($('#grid'), { childList: true });
 decorate();
+refresh();
 </script>
 </body>
 </html>
