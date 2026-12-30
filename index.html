@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TillPoint | POS Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17163b;--blue:#2e4bff;--bg:#f4f5f7;--line:#dfe1ea;--lime:#c9f45a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Sora,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+input{padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;min-width:0}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:var(--blue);color:#fff;transition:transform .2s,box-shadow .2s}
+button:hover{transform:translateY(-2px);box-shadow:0 8px 18px #2e4bff40}
+button:active{transform:scale(.95)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:14px 24px}
+nav{display:flex;gap:6px}
+nav button{background:transparent}
+nav button.on{background:var(--lime);color:var(--ink)}
+main{padding:20px}
+main>section{animation:rise .4s both}
+#sell{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+#search{width:100%}
+#cats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#cats button{background:#fff;color:var(--ink)}
+#cats button.on{background:var(--ink);color:#fff}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#grid button{background:#fff;color:var(--ink);text-align:left;padding:18px;display:grid;gap:8px;animation:rise .35s both}
+#grid button:disabled{opacity:.45;cursor:not-allowed}
+aside,.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+aside{display:grid;gap:12px;position:sticky;top:12px}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px}
+label input{width:120px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);animation:slide .3s both}
+.line span:first-child{flex:1}
+.line button{padding:4px 11px}
+.total{font-size:1.8rem;font-weight:800;margin-top:6px}
+form{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+form input{flex:1;min-width:140px}
+.panel{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}
+.low{color:#c62828;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.stats b{display:block;font-size:2rem}
+#toast{position:fixed;left:20px;bottom:20px;background:var(--ink);color:#fff;padding:12px 20px;border-radius:10px;transform:translateY(200%);opacity:0;transition:.35s}
+#toast.show{transform:none;opacity:1}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes slide{from{opacity:0;transform:translateX(20px)}}
+@media(max-width:800px){#sell{grid-template-columns:1fr}aside{position:static}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--ink:#111936;--muted:#6b7390;--blue:#2e4bff;--bg:#f4f5f7;--line:#e4e6ee;--lime:#2e4bff}
+body{font-family:Manrope,sans-serif;min-height:100vh}
+h1,h2,.total,.stats b{letter-spacing:-.03em}
+h2{font-size:1.1rem}
+header{background:#0d1330;padding:16px 32px;position:sticky;top:0;z-index:5}
+header h1{font-size:1.25rem}
+nav{background:#ffffff12;padding:4px;border-radius:12px}
+nav button.on{background:#fff;color:var(--ink)}
+main{max-width:1280px;margin:auto;padding:28px}
+button{font-weight:600;transition:background .2s,border-color .2s,box-shadow .25s,transform .25s}
+button:hover{transform:translateY(-1px);box-shadow:0 6px 16px #11193618}
+input{padding:12px 14px}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 4px #2e4bff1f;outline:0}
+#cats button{border:1px solid var(--line);border-radius:99px}
+#cats button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+#grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+#grid button{border:1px solid var(--line);border-radius:14px;padding:16px;animation:rise .45s ease both}
+#grid button:hover{transform:translateY(-4px);border-color:var(--blue);box-shadow:0 14px 30px #2e4bff1c}
+#grid i{font-style:normal;width:42px;height:42px;display:grid;place-content:center;border-radius:11px;background:#eef0ff;color:var(--blue);font-weight:800;margin-bottom:10px}
+#grid span{font-size:1.15rem;font-weight:800}
+#grid small{color:var(--muted)}
+#grid .low{color:#c0362c}
+aside,.panel{box-shadow:0 18px 45px #11193612}
+aside{top:92px;padding:22px}
+.total{font-size:2.2rem;border-top:1px solid var(--line);padding-top:12px}
+#totals p{display:block;margin:4px 0}
+#checkout{background:var(--blue);padding:15px}
+th{color:var(--muted);font-weight:600;font-size:.85rem}
+tr:not(:first-child):hover{background:#f7f8fc}
+.stats b{margin-top:8px}
+@media(max-width:800px){header,main{padding:16px}}
+select{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;width:140px;background:#fff}
+#customer{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button,#export{background:#eef0ff;color:var(--blue)}
+#export{margin-top:12px}
+#cart{max-height:280px;overflow-y:auto}
+aside{max-height:calc(100vh - 110px);overflow-y:auto}
+#grid i{width:54px;height:54px;border-radius:14px;background:linear-gradient(145deg,#eef0ff,#dfe4ff);transition:background .25s,color .25s,transform .25s}
+#grid i svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#grid button:hover i{background:var(--blue);color:#fff;transform:scale(1.08)}
+</style>
+</head>
+<body>
+<header>
+  <h1>TillPoint</h1>
+  <nav>
+    <button data-page="sell" class="on">Sell</button>
+    <button data-page="stock">Products</button>
+    <button data-page="sales">Sales</button>
+  </nav>
+</header>
+<main>
+  <section id="sell">
+    <div>
+      <input id="search" placeholder="Search products (press /)">
+      <div id="cats"></div>
+      <div id="grid"></div>
+    </div>
+    <aside>
+      <h2>Current bill</h2>
+      <input id="customer" placeholder="Customer name (optional)">
+      <div id="cart"></div>
+      <label>Discount % <input id="discount" type="number" min="0" max="100" value="0"></label>
+      <div id="totals"></div>
+      <label>Payment <select id="pay"><option>Cash</option><option>Card</option><option>Easypaisa</option><option>JazzCash</option></select></label>
+      <label>Cash received <input id="cash" type="number" min="0"></label>
+      <button id="checkout">Complete sale (F9)</button>
+      <div class="row"><button id="hold">Hold bill</button><button id="clear">Clear</button></div>
+      <div id="held" class="row"></div>
+    </aside>
+  </section>
+  <section id="stock" hidden>
+    <form id="add">
+      <input name="name" placeholder="Product name" required>
+      <input name="cat" placeholder="Category" required>
+      <input name="price" type="number" min="1" placeholder="Price (Rs)" required>
+      <input name="stock" type="number" min="0" placeholder="Stock" required>
+      <button>Add product</button>
+    </form>
+    <div class="panel" id="products"></div>
+  </section>
+  <section id="sales" hidden></section>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const rs = n => 'Rs ' + n.toLocaleString();
+const today = () => new Date().toLocaleDateString('en-CA');
+const seed = {
+  products: [['Milk 1L', 'Dairy', 280, 30], ['Bread', 'Bakery', 180, 20], ['Eggs (12)', 'Dairy', 360, 15], ['Rice 5kg', 'Grocery', 1900, 10], ['Sugar 1kg', 'Grocery', 170, 40], ['Tea 475g', 'Grocery', 1100, 12], ['Juice 1L', 'Drinks', 320, 4], ['Water 1.5L', 'Drinks', 100, 50],['Yogurt 500g', 'Dairy', 150, 25],['Butter 200g', 'Dairy', 520, 14],['Cheese Slices', 'Dairy', 650, 9],['Cream 200ml', 'Dairy', 190, 18],['Rusk Pack', 'Bakery', 220, 22],['Chocolate Cake', 'Bakery', 1450, 6],['Cookies', 'Bakery', 260, 30],['Burger Buns', 'Bakery', 150, 4],['Flour 10kg', 'Grocery', 1450, 16],['Cooking Oil 1L', 'Grocery', 560, 28],['Daal Chana 1kg', 'Grocery', 340, 20],['Salt 800g', 'Grocery', 60, 45],['Red Chilli 200g', 'Grocery', 280, 24],['Noodles', 'Grocery', 90, 60],['Cola 1.5L', 'Drinks', 220, 36],['Lassi', 'Drinks', 180, 12],['Green Tea', 'Drinks', 390, 15],['Mineral Water 500ml', 'Drinks', 60, 80],['Potato Chips', 'Snacks', 100, 55],['Nimko 400g', 'Snacks', 380, 18],['Chocolate Bar', 'Snacks', 150, 3],['Soap', 'Personal Care', 140, 40],['Shampoo 200ml', 'Personal Care', 540, 17],['Toothpaste', 'Personal Care', 290, 22],['Hand Wash', 'Personal Care', 330, 11],['Detergent 1kg', 'Household', 620, 19],['Dish Wash Bar', 'Household', 110, 33],['Tissue Box', 'Household', 210, 26]]
+    .map(([name, cat, price, stock], i) => ({ id: i + 1, name, cat, price, stock })),
+  sales: []
+};
+let db = seed;
+try { db = JSON.parse(localStorage.getItem('tillpoint2')) || seed; } catch {}
+const save = () => { try { localStorage.setItem('tillpoint2', JSON.stringify(db)); } catch {} };
+let cart = {}, cat = 'All', timer;
+const find = id => db.products.find(p => p.id === +id);
+const table = (heads, rows) => `<table><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr>${rows.join('')}</table>`;
+function toast(msg) {
+  $('#toast').textContent = msg; $('#toast').classList.add('show');
+  clearTimeout(timer); timer = setTimeout(() => $('#toast').classList.remove('show'), 2200);
+}
+function bill() {
+  const items = Object.entries(cart).map(([id, qty]) => ({ ...find(id), qty }));
+  const sub = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const rate = Math.min(100, Math.max(0, +$('#discount').value || 0));
+  const off = Math.round(sub * rate / 100);
+  return { items, sub, off, total: sub - off };
+}
+function grid() {
+  const q = $('#search').value.toLowerCase();
+  $('#cats').innerHTML = ['All', ...new Set(db.products.map(p => p.cat))].map(c => `<button data-cat="${esc(c)}" class="${c === cat ? 'on' : ''}">${esc(c)}</button>`).join('');
+  $('#grid').innerHTML = db.products.filter(p => (cat === 'All' || p.cat === cat) && p.name.toLowerCase().includes(q))
+    .map(p => `<button data-add="${p.id}" ${p.stock ? '' : 'disabled'}><strong>${esc(p.name)}</strong><span>${rs(p.price)}</span><small class="${p.stock < 5 ? 'low' : ''}">${p.stock} in stock</small></button>`).join('') || '<p>No product found. Try another name.</p>';
+}
+function renderCart() {
+  const b = bill();
+  $('#cart').innerHTML = b.items.map(i => `<div class="line"><span>${esc(i.name)}<br>${rs(i.price * i.qty)}</span><button data-minus="${i.id}" aria-label="Remove one">−</button><b>${i.qty}</b><button data-add="${i.id}" aria-label="Add one">+</button></div>`).join('') || '<p>Tap a product to start the bill.</p>';
+  $('#totals').innerHTML = `<p>Subtotal: ${rs(b.sub)}</p><p>Discount: ${rs(b.off)}</p><p class="total">${rs(b.total)}</p>`;
+}
+function stock() {
+  $('#products').innerHTML = table(['Product', 'Category', 'Price', 'Stock', ''], db.products.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.cat)}</td><td><input type="number" min="1" value="${p.price}" data-price="${p.id}" style="width:100px"></td><td class="${p.stock < 5 ? 'low' : ''}">${p.stock}</td><td><button data-restock="${p.id}">Add 10</button> <button data-del="${p.id}">Delete</button></td></tr>`));
+}
+function sales() {
+  const list = db.sales.filter(s => s.date === today());
+  $('#sales').innerHTML = `<div class="stats"><div class="panel">Sales today<b>${list.length}</b></div><div class="panel">Revenue today<b>${rs(list.reduce((a, s) => a + s.total, 0))}</b></div><div class="panel">Low stock items<b>${db.products.filter(p => p.stock < 5).length}</b></div></div>
+  <div class="panel">${db.sales.length ? table(['Invoice', 'Date', 'Items', 'Total', ''], [...db.sales].reverse().map(s => `<tr><td>#${s.id}</td><td>${s.date}</td><td>${s.items.reduce((a, i) => a + i.qty, 0)}</td><td>${rs(s.total)}</td><td><button data-print="${s.id}">Print receipt</button></td></tr>`)) : 'No sales yet. Complete one from the Sell screen.'}</div>`;
+}
+function extras() {
+  const sold = {};
+  db.sales.forEach(s => s.items.forEach(i => sold[i.name] = (sold[i.name] || 0) + i.qty));
+  const top = Object.entries(sold).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  $('#sales').insertAdjacentHTML('beforeend', `<div class="panel" style="margin-top:16px"><h2>Top selling</h2>${top.map(([n, q]) => `<div class="line"><span>${esc(n)}</span><b>${q} sold</b></div>`).join('') || '<p>Sell something to see this list.</p>'}<button id="export">Export sales (CSV)</button></div>`);
+  $('#held').innerHTML = (db.held || []).map((x, i) => `<button data-resume="${i}">Resume ${esc(x.name || 'bill ' + (i + 1))}</button>`).join('');
+}
+function receipt(s) {
+  const w = window.open('', '_blank', 'width=360,height=600');
+  if (!w) return toast('Allow pop-ups to print');
+  w.document.write(`<body style="font-family:monospace"><h2>TillPoint Store</h2><p>Invoice #${s.id} | ${s.date}</p><p>${esc(s.customer || 'Walk-in customer')} | ${s.method}</p><hr>${s.items.map(i => `<p>${esc(i.name)} x${i.qty}: ${rs(i.price * i.qty)}</p>`).join('')}<hr><p>Discount: ${rs(s.off)}</p><h3>Total: ${rs(s.total)}</h3><p>Cash: ${rs(s.cash)}<br>Change: ${rs(s.cash - s.total)}</p>`);
+  w.document.close(); w.print();
+}
+const refresh = () => { grid(); renderCart(); stock(); sales(); extras(); };
+document.addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  const d = btn.dataset;
+  if (d.page) {
+    document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === btn));
+    ['sell', 'stock', 'sales'].forEach(id => $('#' + id).hidden = id !== d.page);
+  } else if (d.cat) { cat = d.cat; grid(); }
+  else if (d.add) {
+    const p = find(d.add);
+    if ((cart[p.id] || 0) >= p.stock) return toast('No more stock');
+    cart[p.id] = (cart[p.id] || 0) + 1; renderCart();
+  } else if (d.minus) { if (!--cart[d.minus]) delete cart[d.minus]; renderCart(); }
+  else if (d.restock) { find(d.restock).stock += 10; save(); refresh(); toast('Stock added'); }
+  else if (d.del) { db.products = db.products.filter(p => p.id !== +d.del); delete cart[d.del]; db.held = (db.held || []).map(x => { delete x.cart[d.del]; return x; }); save(); refresh(); toast('Product deleted'); }
+  else if (btn.id === 'clear') { cart = {}; renderCart(); }
+  else if (btn.id === 'hold') {
+    if (!Object.keys(cart).length) return toast('Add a product first');
+    (db.held ||= []).push({ name: $('#customer').value.trim(), cart }); cart = {}; $('#customer').value = ''; save(); refresh(); toast('Bill held');
+  } else if (d.resume) {
+    if (Object.keys(cart).length) return toast('Finish or hold the current bill first');
+    const [x] = db.held.splice(+d.resume, 1);
+    Object.entries(x.cart).forEach(([id, q]) => { const n = Math.min(q, find(id)?.stock || 0); if (n) cart[id] = n; });
+    $('#customer').value = x.name; save(); refresh();
+  } else if (btn.id === 'export') {
+    const rows = [['Invoice', 'Date', 'Customer', 'Payment', 'Total'], ...db.sales.map(s => [s.id, s.date, s.customer, s.method, s.total])];
+    const csv = rows.map(row => row.map(v => `"${String(v ?? '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'sales.csv'; a.click();
+  }
+  else if (d.print) receipt(db.sales.find(s => s.id === +d.print));
+  else if (btn.id === 'checkout') {
+    const b = bill(), cash = $('#pay').value === 'Cash' ? +$('#cash').value : b.total;
+    if (!b.items.length) return toast('Add a product first');
+    if (cash < b.total) return toast('Cash is less than the total');
+    b.items.forEach(i => find(i.id).stock -= i.qty);
+    db.sales.push({ id: db.sales.length + 1, date: today(), items: b.items, off: b.off, total: b.total, cash, method: $('#pay').value, customer: $('#customer').value.trim() });
+    $('#customer').value = '';
+    save(); cart = {}; $('#cash').value = ''; $('#discount').value = 0; refresh();
+    toast('Sale complete. Change: ' + rs(cash - b.total));
+  }
+});
+$('#search').addEventListener('input', grid);
+document.addEventListener('change', e => {
+  const id = e.target.dataset.price;
+  if (!id || +e.target.value < 1) return;
+  find(id).price = +e.target.value; save(); refresh(); toast('Price updated');
+});
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !e.target.matches('input, select')) { e.preventDefault(); $('#search').focus(); }
+  if (e.key === 'F9') { e.preventDefault(); $('#checkout').click(); }
+});
+$('#discount').addEventListener('input', renderCart);
+$('#add').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target));
+  db.products.push({ id: Math.max(0, ...db.products.map(p => p.id)) + 1, name: f.name, cat: f.cat, price: +f.price, stock: +f.stock });
+  save(); e.target.reset(); refresh(); toast('Product added');
+});
+refresh();
+const art = [
+  [/dish|soap/i, 'M4 12h16v7H4z M8 8a2 2 0 100-.1 M14 5a3 3 0 100-.1'],
+  [/cake/i, 'M4 21v-8h16v8z M4 16c3 3 5-2 8 0s5 1 8 0 M12 13V8 M12 4v1'],
+  [/chocolate bar/i, 'M6 3h12v18H6z M12 3v18 M6 9h12 M6 15h12'],
+  [/cookie/i, 'M12 3a9 9 0 109 9c-3 1-5-1-4-3-3 1-6-2-5-6z M8 10h.1 M10 16h.1 M15 15h.1'],
+  [/egg/i, 'M12 3c4 0 7 7 7 11a7 7 0 01-14 0c0-4 3-11 7-11z'],
+  [/bread/i, 'M6 20v-9C2 9 4 4 9 4h6c5 0 7 5 3 7v9z'],
+  [/bun/i, 'M4 11a8 7 0 0116 0z M4 15h16c0 3-2 4-4 4H8c-2 0-4-1-4-4z'],
+  [/butter|cheese/i, 'M3 18v-7l12-5 6 5v7z M3 11h18 M8 15h.1'],
+  [/shampoo|hand wash/i, 'M8 10h8v11H8z M12 10V4 M12 4h5 M10 7h4'],
+  [/toothpaste/i, 'M6 3h12l-3 15H9z M9 18h6v3H9z'],
+  [/juice|lassi/i, 'M6 7h12l-2 14H8z M7 12h10 M12 12l3-9h3'],
+  [/noodle/i, 'M3 12h18a9 9 0 01-18 0z M8 8c-2-2 2-3 0-5 M14 8c-2-2 2-3 0-5'],
+  [/chilli/i, 'M15 8c2 8-5 14-11 12 6-2 5-9 7-12z M13 8V5l4-2'],
+  [/tea/i, 'M5 19C4 9 11 4 20 4c0 10-6 16-15 15z M4 20L14 10'],
+  [/milk|cream/i, 'M7 9l2-6h6l2 6v12H7z M7 9h10'],
+  [/yogurt/i, 'M6 8h12l-2 13H8z M4 8h16 M8 5h8v3'],
+  [/cola|water|oil/i, 'M10 2h4v4l2 4v12H8V10l2-4z M8 13h8 M8 17h8'],
+  [/chips|nimko|rusk/i, 'M5 3l3 2 2-2 2 2 2-2 2 2 3-2-2 9 2 9H5l2-9z M9 12h6'],
+  [/rice|flour|sugar|salt|daal|detergent/i, 'M8 3h8l-2 4c4 2 5 6 5 10s-3 4-7 4-7 0-7-4 1-8 5-10z M10 7h4']
+];
+const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${(art.find(a => a[0].test(name)) || [0, 'M4 10h16v10H4z M8 10c3 0 2-6 5-6s0 6 3 6'])[1]}"/></svg>`;
+const decorate = () => document.querySelectorAll('#grid button').forEach((b, i) => {
+  b.style.animationDelay = i * 45 + 'ms';
+  if (!b.querySelector('i')) {
+    const mark = document.createElement('i');
+    mark.innerHTML = icon(find(b.dataset.add).name);
+    b.prepend(mark);
+  }
+});
+new MutationObserver(decorate).observe($('#grid'), { childList: true });
+decorate();
+</script>
+</body>
+</html>
